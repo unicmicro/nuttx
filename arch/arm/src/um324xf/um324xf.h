@@ -36,6 +36,12 @@
 #include "chip.h"
 #include "um324xf_rcc.h"
 #include "um324xf_gpio.h"
+#include "um324xf_dma.h"
 #include "um324xf_lowputc.h"
+#include "um324xf_spi.h"
+#include "um324xf_i2c.h"
+#include "um324xf_qspi_psram.h"
+#include "um324xf_iwdt.h"
+#include "um324xf_uid.h"
 
 #endif /* __ARCH_ARM_SRC_UM324XF_UM324XF_H */

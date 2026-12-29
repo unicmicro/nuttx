@@ -55,6 +55,10 @@ void um324xf_boardinitialize(void)
 #ifdef CONFIG_ARCH_LEDS
   board_autoled_initialize();
 #endif
+
+#ifdef CONFIG_SPI
+  um324xf_spidev_initialize();
+#endif
 }
 
 /****************************************************************************

@@ -47,7 +47,53 @@ config UM324XF_HAVE_UART
 	bool
 	default n
 
+config UM324XF_HAVE_SPI
+	bool
+	default n
+
+config UM324XF_HAVE_I2C
+	bool
+	default n
+
+config UM324XF_HAVE_DMA
+	bool
+	default n
+
 menu "UM324xF Peripheral Support"
+
+config UM324XF_QSPI_PSRAM
+	bool "SiP QSPI PSRAM (2 MB APS1604M @ 0x38000000 / 0x00080000)"
+	default y
+	---help---
+		Enable initialization and memory-mapped access for the in-package
+		2 MB QSPI PSRAM (APS1604M) and 2 KB QSPICACHE.
+
+config UM324XF_PSRAM_HEAP
+	bool "Isolated QSPI PSRAM Secondary Heap (um324xf_psram_malloc)"
+	default y
+	depends on UM324XF_QSPI_PSRAM
+	---help---
+		Initialize an isolated secondary NuttX heap (g_psram_heap) in the
+		upper 512 KB PSRAM data window (0x38180000..0x381fffff), keeping it
+		separate from g_mmheap so task stacks and DMA buffers always reside
+		in internal 0-wait-state SRAM.
+
+config UM324XF_MPU_PSRAM_PROTECT
+	bool "MPU Protection for QSPI PSRAM Code/Data Windows and SRAM2"
+	default y
+	depends on ARM_MPU && UM324XF_QSPI_PSRAM
+	---help---
+		Configure Cortex-M4 MPU regions locking 0x38000000..0x3817ffff
+		(1.5 MB cold-code backing window) as Read-Only and
+		0x38180000..0x381fffff (512 KB PSRAM data window) as RW + XN.
+
+config UM324XF_PROGMEM
+	bool "Internal eFlash PROGMEM Support"
+	default n
+	select ARCH_HAVE_PROGMEM
+	---help---
+		Expose UM324xF internal 512 KB eFlash (64 x 8 KB pages) through the
+		NuttX up_progmem_* interface with automatic ICACHE/DCACHE refresh.
 
 config UM324XF_UART0
 	bool "UART0"
@@ -90,6 +136,68 @@ config UM324XF_UART5
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART5_SERIALDRIVER
+
+config UM324XF_SPI0
+	bool "SPI0"
+	default n
+	select SPI
+	select UM324XF_HAVE_SPI
+
+config UM324XF_SPI1
+	bool "SPI1"
+	default n
+	select SPI
+	select UM324XF_HAVE_SPI
+
+config UM324XF_SPI2
+	bool "SPI2"
+	default n
+	select SPI
+	select UM324XF_HAVE_SPI
+
+config UM324XF_SPI3
+	bool "SPI3"
+	default n
+	select SPI
+	select UM324XF_HAVE_SPI
+
+config UM324XF_I2C0
+	bool "I2C0"
+	default n
+	select I2C
+	select UM324XF_HAVE_I2C
+
+config UM324XF_I2C1
+	bool "I2C1"
+	default n
+	select I2C
+	select UM324XF_HAVE_I2C
+
+config UM324XF_I2C2
+	bool "I2C2"
+	default n
+	select I2C
+	select UM324XF_HAVE_I2C
+
+config UM324XF_DMA0
+	bool "DMA0 (DW_ahb_dmac 8 channels)"
+	default n
+	select ARCH_DMA
+	select UM324XF_HAVE_DMA
+
+config UM324XF_DMA1
+	bool "DMA1 (DW_ahb_dmac 8 channels)"
+	default n
+	select ARCH_DMA
+	select UM324XF_HAVE_DMA
+
+config UM324XF_ADC0
+	bool "ADC0"
+	default n
+
+config UM324XF_IWDT
+	bool "IWDT (Independent Watchdog)"
+	default n
 
 endmenu # UM324xF Peripheral Support
 

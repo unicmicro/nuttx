@@ -31,10 +31,39 @@ list(
   um324xf_lowputc.c
   um324xf_allocateheap.c
   um324xf_idle.c
-  um324xf_systemreset.c)
+  um324xf_systemreset.c
+  um324xf_uid.c)
+
+if(CONFIG_UM324XF_QSPI_PSRAM)
+  list(APPEND SRCS um324xf_qspi_psram.c)
+endif()
+
+if(CONFIG_ARM_MPU)
+  list(APPEND SRCS um324xf_mpuinit.c)
+endif()
+
+if(CONFIG_UM324XF_PROGMEM)
+  list(APPEND SRCS um324xf_efc.c)
+endif()
+
+if(CONFIG_UM324XF_HAVE_DMA)
+  list(APPEND SRCS um324xf_dma.c)
+endif()
 
 if(CONFIG_UM324XF_HAVE_UART)
   list(APPEND SRCS um324xf_serial.c)
+endif()
+
+if(CONFIG_UM324XF_HAVE_SPI)
+  list(APPEND SRCS um324xf_spi.c)
+endif()
+
+if(CONFIG_UM324XF_HAVE_I2C)
+  list(APPEND SRCS um324xf_i2c.c)
+endif()
+
+if(CONFIG_UM324XF_IWDT)
+  list(APPEND SRCS um324xf_iwdt.c)
 endif()
 
 target_sources(arch PRIVATE ${SRCS})

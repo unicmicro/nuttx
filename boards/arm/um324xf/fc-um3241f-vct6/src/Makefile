@@ -34,4 +34,8 @@ else
   CSRCS += um324xf_userleds.c
 endif
 
+ifeq ($(CONFIG_SPI),y)
+  CSRCS += um324xf_spi.c
+endif
+
 include $(TOPDIR)/boards/Board.mk

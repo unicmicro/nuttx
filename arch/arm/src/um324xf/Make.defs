@@ -24,8 +24,36 @@ include armv7-m/Make.defs
 
 CHIP_CSRCS  = um324xf_start.c um324xf_rcc.c um324xf_irq.c um324xf_gpio.c
 CHIP_CSRCS += um324xf_timerisr.c um324xf_lowputc.c um324xf_allocateheap.c
-CHIP_CSRCS += um324xf_idle.c um324xf_systemreset.c
+CHIP_CSRCS += um324xf_idle.c um324xf_systemreset.c um324xf_uid.c
+
+ifeq ($(CONFIG_UM324XF_QSPI_PSRAM),y)
+CHIP_CSRCS += um324xf_qspi_psram.c
+endif
+
+ifeq ($(CONFIG_ARM_MPU),y)
+CHIP_CSRCS += um324xf_mpuinit.c
+endif
+
+ifeq ($(CONFIG_UM324XF_PROGMEM),y)
+CHIP_CSRCS += um324xf_efc.c
+endif
+
+ifeq ($(CONFIG_UM324XF_HAVE_DMA),y)
+CHIP_CSRCS += um324xf_dma.c
+endif
 
 ifeq ($(CONFIG_UM324XF_HAVE_UART),y)
 CHIP_CSRCS += um324xf_serial.c
+endif
+
+ifeq ($(CONFIG_UM324XF_HAVE_SPI),y)
+CHIP_CSRCS += um324xf_spi.c
+endif
+
+ifeq ($(CONFIG_UM324XF_HAVE_I2C),y)
+CHIP_CSRCS += um324xf_i2c.c
+endif
+
+ifeq ($(CONFIG_UM324XF_IWDT),y)
+CHIP_CSRCS += um324xf_iwdt.c
 endif

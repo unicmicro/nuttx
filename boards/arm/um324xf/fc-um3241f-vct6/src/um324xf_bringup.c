@@ -33,9 +33,63 @@
 
 #include <nuttx/fs/fs.h>
 #include <nuttx/leds/userled.h>
+#include <nuttx/mtd/mtd.h>
+#include <nuttx/spi/spi.h>
+#include <nuttx/timers/watchdog.h>
 
 #include "um324xf.h"
 #include "fc_um3241f.h"
+
+/****************************************************************************
+ * Private Functions
+ ****************************************************************************/
+
+#if defined(CONFIG_UM324XF_SPI1) && defined(CONFIG_MTD_W25)
+static void um324xf_spiflash_init(void)
+{
+  FAR struct spi_dev_s *spi;
+  FAR struct mtd_dev_s *mtd;
+  int ret;
+
+  /* U9: 16 MB Winbond W25Q128JVSIQ on NuttX SPI bus 2 (hardware SPI1) */
+
+  spi = um324xf_spibus_initialize(2);
+  if (spi == NULL)
+    {
+      ferr("ERROR: Failed to initialize SPI bus 2\n");
+      return;
+    }
+
+  mtd = w25_initialize(spi);
+  if (mtd == NULL)
+    {
+      ferr("ERROR: Failed to detect W25Q128 on SPI bus 2\n");
+      return;
+    }
+
+  ret = register_mtddriver("/dev/mtd0", mtd, 0755, NULL);
+  if (ret < 0)
+    {
+      ferr("ERROR: register_mtddriver /dev/mtd0 failed: %d\n", ret);
+      return;
+    }
+
+#ifdef CONFIG_FS_LITTLEFS
+  ret = nx_mount("/dev/mtd0", FC_FLASH_MOUNTPOINT, "littlefs", 0, NULL);
+  if (ret < 0)
+    {
+      ret = nx_mount("/dev/mtd0", FC_FLASH_MOUNTPOINT, "littlefs", 0,
+                     "autoformat");
+    }
+
+  if (ret < 0)
+    {
+      ferr("ERROR: Failed to mount LittleFS at %s: %d\n",
+           FC_FLASH_MOUNTPOINT, ret);
+    }
+#endif
+}
+#endif
 
 /****************************************************************************
  * Public Functions
@@ -45,7 +99,7 @@
  * Name: um324xf_bringup
  *
  * Description:
- *   Initialize board-level filesystems and user LEDs.
+ *   Initialize board-level filesystems, LEDs, SPI flash, and watchdog.
  *
  ****************************************************************************/
 
@@ -68,6 +122,18 @@ int um324xf_bringup(void)
     {
       serr("ERROR: userled_lower_initialize failed: %d\n", ret);
     }
+#endif
+
+#if defined(CONFIG_UM324XF_IWDT) && defined(CONFIG_WATCHDOG)
+  ret = um324xf_iwdt_initialize("/dev/watchdog0", 32000);
+  if (ret < 0)
+    {
+      serr("ERROR: um324xf_iwdt_initialize failed: %d\n", ret);
+    }
+#endif
+
+#if defined(CONFIG_UM324XF_SPI1) && defined(CONFIG_MTD_W25)
+  um324xf_spiflash_init();
 #endif
 
   UNUSED(ret);

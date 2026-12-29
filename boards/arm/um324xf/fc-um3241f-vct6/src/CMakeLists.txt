@@ -32,6 +32,10 @@ else()
   list(APPEND SRCS um324xf_userleds.c)
 endif()
 
+if(CONFIG_SPI)
+  list(APPEND SRCS um324xf_spi.c)
+endif()
+
 target_sources(board PRIVATE ${SRCS})
 
 set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/ld.script")
