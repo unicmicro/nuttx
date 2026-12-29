@@ -38,4 +38,8 @@ ifeq ($(CONFIG_SPI),y)
   CSRCS += um324xf_spi.c
 endif
 
+ifeq ($(CONFIG_UM324XF_USBDEV),y)
+  CSRCS += um324xf_usb.c
+endif
+
 include $(TOPDIR)/boards/Board.mk

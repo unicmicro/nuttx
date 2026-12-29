@@ -99,7 +99,7 @@ static void um324xf_spiflash_init(void)
  * Name: um324xf_bringup
  *
  * Description:
- *   Initialize board-level filesystems, LEDs, SPI flash, and watchdog.
+ *   Initialize board-level filesystems, LEDs, watchdog, and CAN interfaces.
  *
  ****************************************************************************/
 
@@ -134,6 +134,14 @@ int um324xf_bringup(void)
 
 #if defined(CONFIG_UM324XF_SPI1) && defined(CONFIG_MTD_W25)
   um324xf_spiflash_init();
+#endif
+
+#if defined(CONFIG_UM324XF_CAN1) && defined(CONFIG_UM324XF_CAN_SOCKET)
+  ret = um324xf_cansockinitialize(1);
+  if (ret < 0)
+    {
+      serr("ERROR: um324xf_cansockinitialize(1) failed: %d\n", ret);
+    }
 #endif
 
   UNUSED(ret);

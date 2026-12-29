@@ -43,30 +43,55 @@ config ARCH_CHIP_UM3242F
 
 endchoice # UM324xF Chip Selection
 
+menu "UM324xF Peripheral Support"
+
 config UM324XF_HAVE_UART
 	bool
 	default n
 
-config UM324XF_HAVE_SPI
+config UM324XF_SPI
 	bool
 	default n
 
-config UM324XF_HAVE_I2C
+config UM324XF_I2C
 	bool
 	default n
 
-config UM324XF_HAVE_DMA
+config UM324XF_CAN
 	bool
 	default n
 
-menu "UM324xF Peripheral Support"
+config UM324XF_DMA
+	bool
+	default n
+
+config UM324XF_TIM
+	bool
+	default n
+
+config UM324XF_ADC
+	bool
+	default n
+
+config UM324XF_DMA0
+	bool "DMA0"
+	default n
+	select UM324XF_DMA
+	select ARCH_DMA
+
+config UM324XF_DMA1
+	bool "DMA1"
+	default n
+	select UM324XF_DMA
+	select ARCH_DMA
 
 config UM324XF_QSPI_PSRAM
-	bool "SiP QSPI PSRAM (2 MB APS1604M @ 0x38000000 / 0x00080000)"
+	bool "QSPI SiP PSRAM (APS1604M, 2 MB at 0x38000000 / 0x00080000)"
 	default y
 	---help---
-		Enable initialization and memory-mapped access for the in-package
-		2 MB QSPI PSRAM (APS1604M) and 2 KB QSPICACHE.
+		Enable initialization of the 2 MB QSPI PSRAM (PE10..PE15 AF10) and
+		2 KB QSPICACHE for cold-code execution via 0x00080000 and isolated
+		PSRAM data access via 0x38180000.
 
 config UM324XF_PSRAM_HEAP
 	bool "Isolated QSPI PSRAM Secondary Heap (um324xf_psram_malloc)"
@@ -96,107 +121,183 @@ config UM324XF_PROGMEM
 		NuttX up_progmem_* interface with automatic ICACHE/DCACHE refresh.
 
 config UM324XF_UART0
-	bool "UART0"
+	bool "UART0 (Schematic UART1)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART0_SERIALDRIVER
 
 config UM324XF_UART1
-	bool "UART1"
+	bool "UART1 (Schematic UART2)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART1_SERIALDRIVER
 
 config UM324XF_UART2
-	bool "UART2"
+	bool "UART2 (Schematic UART3)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART2_SERIALDRIVER
 
 config UM324XF_UART3
-	bool "UART3"
+	bool "UART3 (Schematic UART4)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART3_SERIALDRIVER
 
 config UM324XF_UART4
-	bool "UART4"
+	bool "UART4 (Schematic UART5)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART4_SERIALDRIVER
 
 config UM324XF_UART5
-	bool "UART5"
+	bool "UART5 (Schematic UART6)"
 	default n
 	select ARCH_HAVE_SERIAL_TERMIOS
 	select UM324XF_HAVE_UART
 	select UART5_SERIALDRIVER
 
 config UM324XF_SPI0
-	bool "SPI0"
+	bool "SPI0 (Schematic SPI1)"
 	default n
 	select SPI
-	select UM324XF_HAVE_SPI
+	select UM324XF_SPI
 
 config UM324XF_SPI1
-	bool "SPI1"
+	bool "SPI1 (Schematic SPI2)"
 	default n
 	select SPI
-	select UM324XF_HAVE_SPI
+	select UM324XF_SPI
 
 config UM324XF_SPI2
-	bool "SPI2"
+	bool "SPI2 (Schematic SPI3)"
 	default n
 	select SPI
-	select UM324XF_HAVE_SPI
+	select UM324XF_SPI
 
 config UM324XF_SPI3
-	bool "SPI3"
+	bool "SPI3 (Schematic SPI4)"
 	default n
 	select SPI
-	select UM324XF_HAVE_SPI
+	select UM324XF_SPI
 
 config UM324XF_I2C0
-	bool "I2C0"
+	bool "I2C0 (Schematic I2C1)"
 	default n
 	select I2C
-	select UM324XF_HAVE_I2C
+	select UM324XF_I2C
 
 config UM324XF_I2C1
-	bool "I2C1"
+	bool "I2C1 (Schematic I2C2)"
 	default n
 	select I2C
-	select UM324XF_HAVE_I2C
+	select UM324XF_I2C
 
 config UM324XF_I2C2
-	bool "I2C2"
+	bool "I2C2 (Schematic I2C3)"
 	default n
 	select I2C
-	select UM324XF_HAVE_I2C
+	select UM324XF_I2C
 
-config UM324XF_DMA0
-	bool "DMA0 (DW_ahb_dmac 8 channels)"
-	default n
-	select ARCH_DMA
-	select UM324XF_HAVE_DMA
+config UM324XF_I2CTIMEOSEC
+	int "I2C Timeout Seconds"
+	default 0
+	depends on UM324XF_I2C
 
-config UM324XF_DMA1
-	bool "DMA1 (DW_ahb_dmac 8 channels)"
+config UM324XF_I2CTIMEOMS
+	int "I2C Timeout Milliseconds"
+	default 50
+	depends on UM324XF_I2C
+
+config UM324XF_CAN0
+	bool "CAN0 (Schematic CAN1)"
 	default n
-	select ARCH_DMA
-	select UM324XF_HAVE_DMA
+	select UM324XF_CAN
+
+config UM324XF_CAN1
+	bool "CAN1 (Schematic CAN2)"
+	default n
+	select UM324XF_CAN
+
+config UM324XF_CAN_SOCKET
+	bool "UM324xF SocketCAN Support"
+	default y
+	depends on UM324XF_CAN && NET_CAN
+	select NET_CAN_HAVE_TX_DEADLINE
+	select NET_CAN_HAVE_ERRORS
+
+config UM324XF_CAN0_BAUD
+	int "CAN0 Default Bitrate"
+	default 1000000
+	depends on UM324XF_CAN0
+
+config UM324XF_CAN1_BAUD
+	int "CAN1 Default Bitrate"
+	default 1000000
+	depends on UM324XF_CAN1
+
+config UM324XF_USBDEV
+	bool "USB Full-Speed Device Controller"
+	default n
+	select USBDEV
 
 config UM324XF_ADC0
 	bool "ADC0"
 	default n
+	select UM324XF_ADC
+
+config UM324XF_ADC1
+	bool "ADC1"
+	default n
+	select UM324XF_ADC
+
+config UM324XF_TIM0
+	bool "TIM0 (1-based TIM1)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM1
+	bool "TIM1 (1-based TIM2)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM2
+	bool "TIM2 (1-based TIM3)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM3
+	bool "TIM3 (1-based TIM4)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM4
+	bool "TIM4 (1-based TIM5)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM7
+	bool "TIM7 (1-based TIM8)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM9
+	bool "TIM9 (1-based TIM10)"
+	default n
+	select UM324XF_TIM
+
+config UM324XF_TIM12
+	bool "TIM12 (1-based TIM13)"
+	default n
+	select UM324XF_TIM
 
 config UM324XF_IWDT
-	bool "IWDT (Independent Watchdog)"
+	bool "Independent Watchdog (IWDT)"
 	default n
 
 endmenu # UM324xF Peripheral Support

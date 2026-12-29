@@ -42,7 +42,7 @@
  *
  * Description:
  *   All UM324xF boards must provide this entry point. Called early during
- *   startup after clocks and SRAM are configured.
+ *   startup after clocks, SRAM, QSPI PSRAM, and MPU are configured.
  *
  ****************************************************************************/
 
@@ -58,6 +58,10 @@ void um324xf_boardinitialize(void)
 
 #ifdef CONFIG_SPI
   um324xf_spidev_initialize();
+#endif
+
+#ifdef CONFIG_UM324XF_USBDEV
+  um324xf_usbdev_boardinit();
 #endif
 }
 

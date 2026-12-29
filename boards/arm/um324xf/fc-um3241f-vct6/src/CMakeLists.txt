@@ -36,6 +36,10 @@ if(CONFIG_SPI)
   list(APPEND SRCS um324xf_spi.c)
 endif()
 
+if(CONFIG_UM324XF_USBDEV)
+  list(APPEND SRCS um324xf_usb.c)
+endif()
+
 target_sources(board PRIVATE ${SRCS})
 
 set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/ld.script")

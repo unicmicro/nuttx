@@ -66,4 +66,12 @@ if(CONFIG_UM324XF_IWDT)
   list(APPEND SRCS um324xf_iwdt.c)
 endif()
 
+if(CONFIG_UM324XF_USBDEV)
+  list(APPEND SRCS um324xf_usbdev.c)
+endif()
+
+if(CONFIG_UM324XF_CAN_SOCKET)
+  list(APPEND SRCS um324xf_can_sock.c)
+endif()
+
 target_sources(arch PRIVATE ${SRCS})
